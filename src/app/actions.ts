@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { authClient, currentProfile, recordFailure, safeEqual, studentEmail, tooManyFailures, visibleStudent } from "@/lib/auth";
+import { normaliseCode } from "@/lib/code";
 import { db } from "@/lib/supabase";
 
 export interface FormState {
@@ -33,12 +34,12 @@ export async function signOut() {
 }
 
 export async function createParent(_: FormState, form: FormData): Promise<FormState> {
-  const code = process.env.SIGNUP_CODE;
+  const code = normaliseCode(process.env.SIGNUP_CODE ?? "");
   if (!code) return { error: "New accounts are switched off. Set SIGNUP_CODE in Vercel to allow them." };
   if (await tooManyFailures("signup")) return { error: TOO_MANY };
-  if (!safeEqual(text(form, "code"), code)) {
+  if (!safeEqual(normaliseCode(text(form, "code")), code)) {
     await recordFailure("signup");
-    return { error: "That setup code isn't right." };
+    return { error: "That setup code isn't right. It should match SIGNUP_CODE in Vercel. If you've changed it there, redeploy first." };
   }
   const name = text(form, "name");
   const email = text(form, "email").toLowerCase();

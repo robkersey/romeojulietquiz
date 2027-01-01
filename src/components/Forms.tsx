@@ -38,7 +38,7 @@ export function SetupForm() {
   return (
     <form action={action}>
       <Message state={state} />
-      <Field id="code" label="Setup code" help="The SIGNUP_CODE set when the app was deployed." autoComplete="off" />
+      <Field id="code" label="Setup code" help="The SIGNUP_CODE you set in Vercel. Capitals don't matter." autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
       <Field id="name" label="Your name" autoComplete="given-name" maxLength={40} />
       <Field id="email" label="Email" type="email" autoComplete="email" />
       <Field id="password" label="Password" type="password" help="At least 10 characters." minLength={10} autoComplete="new-password" />
